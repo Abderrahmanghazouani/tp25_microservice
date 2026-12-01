@@ -1,0 +1,31 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: SERVICE-CLIENT
+  cloud:
+    consul:
+      host: localhost            # en Docker : SPRING_CLOUD_CONSUL_HOST=consul
+      port: 8500
+      discovery:
+        enabled: true
+        prefer-ip-address: true  # Consul joint le conteneur par son IP dans le reseau Docker
+        instance-id: ${spring.application.name}:${server.port}
+        health-check-path: /actuator/health
+        health-check-interval: 10s
+  datasource:
+    url: jdbc:mysql://localhost:3306/Micro_ClientDB?createDatabaseIfNotExist=true   # en Docker : mysql:3306
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

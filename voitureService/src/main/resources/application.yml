@@ -1,0 +1,36 @@
+server:
+  port: 8089
+
+spring:
+  application:
+    name: SERVICE-VOITURE
+  cloud:
+    consul:
+      host: localhost            # en Docker : SPRING_CLOUD_CONSUL_HOST=consul
+      port: 8500
+      discovery:
+        enabled: true
+        prefer-ip-address: true
+        instance-id: ${spring.application.name}:${server.port}
+        health-check-path: /actuator/health
+        health-check-interval: 10s
+  datasource:
+    url: jdbc:mysql://localhost:3306/Micro_VoitureDB?createDatabaseIfNotExist=true  # en Docker : mysql:3306
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+# URL du service client vue par le service voiture (via la Gateway).
+# En Docker : CLIENT_SERVICE_URL=http://gateway-service:8888/SERVICE-CLIENT (localhost = le conteneur lui-meme)
+client-service:
+  url: ${CLIENT_SERVICE_URL:http://localhost:8888/SERVICE-CLIENT}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,118 @@
+# TP25 - Conteneurisation des microservices (Client, Voiture, Gateway) + decouverte de services via Consul
+services:
+  # Service MySQL (une base par microservice : Micro_ClientDB, Micro_VoitureDB)
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-container1
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microservices-network
+
+  # Service Consul (annuaire + health checks + UI sur http://localhost:8500)
+  consul:
+    image: hashicorp/consul:1.15.4
+    container_name: consul-container
+    command: agent -dev -client=0.0.0.0 -ui
+    ports:
+      - "8500:8500"
+    networks:
+      - microservices-network
+
+  # Service Gateway (routes /SERVICE-XXX/** construites depuis le catalogue Consul)
+  gateway-service:
+    build:
+      context: ./gatewayService
+    image: gateway-service:1.0
+    container_name: gateway-service
+    ports:
+      - "8888:8888"
+    depends_on:
+      - consul
+    restart: on-failure
+    networks:
+      - microservices-network
+    environment:
+      SPRING_CLOUD_CONSUL_HOST: consul
+      SPRING_CLOUD_CONSUL_PORT: 8500
+      SPRING_CLOUD_CONSUL_DISCOVERY_ENABLED: 'true'
+
+  # Service Client
+  client-service:
+    build:
+      context: ./clientService
+    image: client-service:1.0
+    container_name: client-service
+    ports:
+      - "8088:8088"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      consul:
+        condition: service_started
+      gateway-service:
+        condition: service_started
+    restart: on-failure
+    networks:
+      - microservices-network
+    environment:
+      SPRING_CLOUD_CONSUL_HOST: consul
+      SPRING_CLOUD_CONSUL_PORT: 8500
+      SPRING_CLOUD_CONSUL_DISCOVERY_ENABLED: 'true'
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/Micro_ClientDB?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+
+  # Service Voiture
+  voiture-service:
+    build:
+      context: ./voitureService
+    image: voiture-service:1.0
+    container_name: voiture-service
+    ports:
+      - "8089:8089"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      consul:
+        condition: service_started
+      gateway-service:
+        condition: service_started
+    restart: on-failure
+    networks:
+      - microservices-network
+    environment:
+      SPRING_CLOUD_CONSUL_HOST: consul
+      SPRING_CLOUD_CONSUL_PORT: 8500
+      SPRING_CLOUD_CONSUL_DISCOVERY_ENABLED: 'true'
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/Micro_VoitureDB?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      # le service voiture appelle SERVICE-CLIENT via la Gateway, joignable par son nom DNS Docker
+      CLIENT_SERVICE_URL: http://gateway-service:8888/SERVICE-CLIENT
+
+  # Service phpMyAdmin (http://localhost:8081 - serveur mysql, root/root)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    depends_on:
+      - mysql
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "8081:80"
+    networks:
+      - microservices-network
+
+networks:
+  microservices-network:
+    driver: bridge

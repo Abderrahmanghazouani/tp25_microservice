@@ -1,0 +1,20 @@
+> mvn test   (clientService + voitureService)
+Reactor Build Order:
+Running com.example.client.services.ClientServiceTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.785 s -- in com.example.client.services.ClientServiceTest
+Running com.example.client.controllers.ClientControllerTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.856 s -- in com.example.client.controllers.ClientControllerTest
+Running com.example.client.ClientApplicationTests
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.001 s -- in com.example.client.ClientApplicationTests
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 1
+Running com.example.car.services.CarServiceTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.572 s -- in com.example.car.services.CarServiceTest
+Running com.example.car.controllers.CarControllerTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.450 s -- in com.example.car.controllers.CarControllerTest
+Running com.example.car.CarApplicationTests
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0 s -- in com.example.car.CarApplicationTests
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 1
+Reactor Summary for client 0.0.1-SNAPSHOT:
+client ............................................. SUCCESS [01:04 min]
+car ................................................ SUCCESS [ 29.260 s]
+BUILD SUCCESS
